@@ -108,6 +108,20 @@ canonical, OG URL, sitemap, robots의 주소가 모두 `SITE_URL`을 따릅니�
 - 모든 페이지에 `<meta name="google-adsense-account">` 포함
 - 계정 승인 후 광고 단위를 넣을 때는 `src/site/layout.js`의 `<head>`에 AdSense 스크립트를 추가하고, 광고를 넣을 자리에 `ins` 태그를 배치합니다. 승인 전에는 스크립트를 넣지 않습니다.
 
+## 브랜드 CI(로고)
+
+DaWith CI 원본(`src/assets/dawith-ci-source.jpg`)에서 사이트 로고·파비콘·OG 이미지를 만듭니다.
+
+```bash
+python3 scripts/make-brand-assets.py   # PIL 필요
+```
+
+- `dawith-ci.png` (512px, 헤더·푸터 브랜드 / 둥근 모서리 타일)
+- `favicon-32.png` · `favicon-192.png` · `apple-touch-icon.png` (채도 보정한 아이콘)
+- `og.png` (1200x630, 종이 톤 배경 + CI 타일)
+
+원본을 바꾸면 스크립트만 다시 돌리면 됩니다. 헤더·푸터 마크는 `src/site/layout.js`, 스타일은 `src/styles/main.css`의 `.brand-mark`·`.footer-mark`입니다.
+
 ## 매년 갱신할 값
 
 1. `site.config.js`: `minimumWage2026`, `minimumWage2026Monthly`, `updated`

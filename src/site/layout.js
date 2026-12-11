@@ -13,7 +13,13 @@ const assetVersion = (() => {
   try {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const hash = createHash("sha1");
-    for (const rel of ["../styles/main.css", "../ui/app.js", "icons.js", "layout.js"]) {
+    for (const rel of [
+      "../styles/main.css",
+      "../ui/app.js",
+      "../assets/dawith-ci.png",
+      "icons.js",
+      "layout.js"
+    ]) {
       hash.update(readFileSync(path.join(here, rel)));
     }
     return `${base}-${hash.digest("hex").slice(0, 8)}`;
@@ -65,7 +71,7 @@ function header(active = "") {
   return `<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="${SITE.name} 홈">
-      <span class="brand-mark" aria-hidden="true">₩</span>
+      <img class="brand-mark" src="/assets/dawith-ci.png?v=${assetVersion}" alt="" width="34" height="34" decoding="async">
       <span class="brand-text">${SITE.name}<small>수당·원천징수 계산기</small></span>
     </a>
     <nav class="site-nav" aria-label="주요 메뉴">
@@ -92,7 +98,7 @@ function footer() {
   return `<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <p class="footer-name"><span class="footer-mark" aria-hidden="true">₩</span>${SITE.name}</p>
+      <p class="footer-name"><img class="footer-mark" src="/assets/dawith-ci.png?v=${assetVersion}" alt="" width="28" height="28" decoding="async">${SITE.name}</p>
       <p class="footer-desc">통상임금과 원천징수를 2026년 기준 법령으로 계산합니다. 회원가입 없이, 입력값은 브라우저 밖으로 나가지 않습니다.</p>
     </div>
     <div>
@@ -330,11 +336,15 @@ export function renderPage(page, allTools = []) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${SITE.url}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DaWith CI 로고와 ${esc(SITE.name)}, 2026년 수당·원천징수 계산기">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=${assetVersion}">
 <link rel="stylesheet" href="/assets/main.css?v=${assetVersion}">
 <script type="application/ld+json">${jsonLd(page, crumbs)}</script>
 </head>

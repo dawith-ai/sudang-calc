@@ -182,16 +182,11 @@ ol {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: #f7f2ea;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1;
+  border-radius: 22%;
+  object-fit: cover;
+  box-shadow: 0 1px 2px rgba(23, 20, 16, 0.12);
 }
 
 .brand-text {
@@ -2022,15 +2017,10 @@ ol {
 }
 
 .footer-mark {
-  display: grid;
-  place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: #f6f1e8;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
+  border-radius: 24%;
+  object-fit: cover;
 }
 
 .footer-desc {
@@ -2346,8 +2336,6 @@ ol {
   .brand-mark {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
-    font-size: 15px;
   }
 
   .brand-text small {

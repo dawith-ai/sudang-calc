@@ -98,7 +98,10 @@ async function main() {
   // Assets
   await mkdir(path.join(dist, "assets"), { recursive: true });
   await cp(path.join(root, "src/styles/main.css"), path.join(dist, "assets/main.css"));
-  await cp(path.join(root, "src/assets/favicon.svg"), path.join(dist, "assets/favicon.svg"));
+  await cp(path.join(root, "src/assets/dawith-ci.png"), path.join(dist, "assets/dawith-ci.png"));
+  await cp(path.join(root, "src/assets/favicon-32.png"), path.join(dist, "assets/favicon-32.png"));
+  await cp(path.join(root, "src/assets/favicon-192.png"), path.join(dist, "assets/favicon-192.png"));
+  await cp(path.join(root, "src/assets/apple-touch-icon.png"), path.join(dist, "assets/apple-touch-icon.png"));
   await cp(path.join(root, "src/assets/og.png"), path.join(dist, "assets/og.png"));
   await copyDir(path.join(root, "src/ui"), path.join(dist, "assets/ui"));
   await copyDir(path.join(root, "src/lib"), path.join(dist, "assets/lib"));
