@@ -1,3 +1,5 @@
+import { SITE } from "../../site.config.js";
+
 export const page = {
   kind: "page",
   slug: "about",
@@ -32,7 +34,7 @@ export const page = {
 
     <h2>운영과 광고</h2>
     <p>이 사이트는 개인이 운영하며, 서버 비용을 줄이기 위해 정적 페이지로 배포합니다. 운영 비용을 위해 Google AdSense 광고를 게재할 수 있습니다. 광고는 계산 결과와 무관하게 표시되고, 광고주가 계산 내용에 관여하지 않습니다. 광고와 쿠키에 대한 내용은 <a href="/privacy/">개인정보처리방침</a>에 적어 두었습니다.</p>
-    <p>문의: <a href="mailto:dawith0ai@gmail.com">dawith0ai@gmail.com</a></p>
+    <p>문의: <a href="mailto:${SITE.email}">${SITE.email}</a></p>
   </div>
 </div>
 `

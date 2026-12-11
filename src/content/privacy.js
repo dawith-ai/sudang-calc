@@ -1,3 +1,5 @@
+import { SITE } from "../../site.config.js";
+
 export const page = {
   kind: "page",
   slug: "privacy",
@@ -48,7 +50,7 @@ export const page = {
     <p>개인정보 처리에 관한 문의는 아래로 보내 주세요.</p>
     <ul>
       <li>개인정보 보호책임자: 수당계산소 운영자</li>
-      <li>이메일: <a href="mailto:dawith0ai@gmail.com">dawith0ai@gmail.com</a></li>
+      <li>이메일: <a href="mailto:${SITE.email}">${SITE.email}</a></li>
     </ul>
     <p>개인정보 침해에 대한 상담이 필요하면 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118)에 문의할 수 있습니다.</p>
 

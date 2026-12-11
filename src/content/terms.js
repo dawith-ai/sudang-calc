@@ -1,3 +1,5 @@
+import { SITE } from "../../site.config.js";
+
 export const page = {
   kind: "page",
   slug: "terms",
@@ -51,7 +53,7 @@ export const page = {
     <p>약관을 바꿀 때는 이 페이지에 변경 내용과 시행일을 게시합니다. 변경 후에도 사이트를 계속 이용하면 변경된 약관에 동의한 것으로 봅니다.</p>
 
     <h2>11. 문의</h2>
-    <p>약관에 관한 문의: <a href="mailto:dawith0ai@gmail.com">dawith0ai@gmail.com</a></p>
+    <p>약관에 관한 문의: <a href="mailto:${SITE.email}">${SITE.email}</a></p>
   </div>
 </div>
 `

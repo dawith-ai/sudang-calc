@@ -1,3 +1,5 @@
+import { SITE } from "../../site.config.js";
+
 export const page = {
   kind: "page",
   slug: "contact",
@@ -13,7 +15,7 @@ export const page = {
   <div class="prose" style="margin-top:24px">
     <p>계산 결과가 이상하거나, 법령이 바뀌어 내용을 고쳐야 하거나, 사이트 운영과 관련해 연락할 일이 있으면 이메일로 보내 주세요.</p>
     <div class="callout">
-      <p><strong>이메일</strong>: <a href="mailto:dawith0ai@gmail.com">dawith0ai@gmail.com</a></p>
+      <p><strong>이메일</strong>: <a href="mailto:${SITE.email}">${SITE.email}</a></p>
       <p>보통 2~3일 안에 답장합니다. 답장이 늦어지면 스팸함을 확인해 주세요.</p>
     </div>
 
