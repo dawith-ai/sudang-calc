@@ -1,5 +1,39 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { SITE } from "../../site.config.js";
 import { esc, stripTags } from "./html.js";
+import { icon } from "./icons.js";
+
+// 자산 URL에 붙는 버전. 파일 내용이 바뀔 때마다 값이 달라져 브라우저 캐시를 비운다.
+const assetVersion = (() => {
+  const base = SITE.updated.replace(/-/g, "");
+  try {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const hash = createHash("sha1");
+    for (const rel of ["../styles/main.css", "../ui/app.js", "icons.js", "layout.js"]) {
+      hash.update(readFileSync(path.join(here, rel)));
+    }
+    return `${base}-${hash.digest("hex").slice(0, 8)}`;
+  } catch {
+    return base;
+  }
+})();
+
+const TOOL_ICONS = {
+  "ordinary-wage": "wallet",
+  "annual-leave": "calendar-check",
+  overtime: "moon",
+  "weekly-holiday": "calendar-days",
+  "freelance-3-3": "receipt",
+  "business-income": "briefcase",
+  "other-income": "file-text",
+  "comprehensive-wage": "layers",
+  "shift-allowance": "refresh-cw",
+  tracker: "notebook-pen"
+};
 
 const TOOL_NAV = [
   ["ordinary-wage", "통상임금"],
@@ -58,7 +92,7 @@ function footer() {
   return `<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <p class="footer-name">${SITE.name}</p>
+      <p class="footer-name"><span class="footer-mark" aria-hidden="true">₩</span>${SITE.name}</p>
       <p class="footer-desc">통상임금과 원천징수를 2026년 기준 법령으로 계산합니다. 회원가입 없이, 입력값은 브라우저 밖으로 나가지 않습니다.</p>
     </div>
     <div>
@@ -123,11 +157,12 @@ function relatedBlock(related = [], allTools = []) {
     .map((slug) => bySlug.get(slug))
     .filter(Boolean)
     .map(
-      (tool) => `<a class="card card-link" href="${pagePath(tool)}">
+      (tool) => `<a class="card card-link tool-card" href="${pagePath(tool)}">
+        <span class="card-icon">${icon(TOOL_ICONS[tool.slug] || "calculator")}</span>
         <span class="card-tag">${esc(tool.category)}</span>
         <h3>${esc(tool.navLabel)} 계산기</h3>
         <p>${esc(tool.summary)}</p>
-        <span class="card-more">계산하러 가기</span>
+        <span class="card-more">계산하기 ${icon("arrow-right")}</span>
       </a>`
     )
     .join("");
@@ -235,7 +270,6 @@ export function pagePath(page) {
 export function renderPage(page, allTools = []) {
   const isHome = page.kind === "home";
   const path = pagePath(page);
-  const assetVersion = SITE.updated.replace(/-/g, "");
   const canonical = SITE.url + path;
   const title = isHome ? `${SITE.name} | 2026년 수당·원천징수 계산기` : page.title;
   const description = page.description || SITE.description;
@@ -262,6 +296,21 @@ export function renderPage(page, allTools = []) {
 
   const articleClass = page.kind === "guide" ? " article-page" : "";
 
+  // 도구·가이드 페이지의 머리말에 작은 분류 라벨을 붙인다.
+  let body = page.body;
+  if (page.kind === "tool" && page.category) {
+    body = body.replace(
+      /(<section class="tool-hero">\s*<div class="wrap">)/,
+      `$1\n    <p class="eyebrow">${esc(page.category)}</p>`
+    );
+  }
+  if (page.kind === "guide") {
+    body = body.replace(
+      /(<div class="wrap">\s*)<h1 class="page-title">/,
+      `$1<p class="eyebrow">가이드</p>\n  <h1 class="page-title">`
+    );
+  }
+
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -271,7 +320,7 @@ export function renderPage(page, allTools = []) {
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
 <meta name="robots" content="${page.noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f3efe9">
 <meta name="google-adsense-account" content="${SITE.adsenseClient}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>
 <meta property="og:type" content="website">
@@ -282,6 +331,8 @@ export function renderPage(page, allTools = []) {
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${SITE.url}/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/main.css?v=${assetVersion}">
@@ -293,7 +344,7 @@ ${header(isHome ? "" : page.slug)}
 <noscript><div class="wrap"><p class="noscript-note">계산기를 사용하려면 브라우저에서 자바스크립트를 켜 주세요. 계산 공식과 예시는 본문에 그대로 적혀 있습니다.</p></div></noscript>
 ${breadcrumb(crumbs)}
 <main id="main" class="${isHome ? "home" : "page"}${articleClass}">
-${page.body}
+${body}
 ${faqBlock(page.faq)}
 ${page.kind === "tool" || page.kind === "guide" ? `<div class="wrap">${disclaimer()}</div>` : ""}
 ${relatedBlock(page.related, allTools)}

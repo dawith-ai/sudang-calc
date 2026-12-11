@@ -39,13 +39,22 @@ src/lib/calc/tracker.js   기록장 데이터 정리·집계·CSV (순수 함수
 src/ui/app.js             계산기 폼과 결과 렌더링, 기록장 화면, 복사·인쇄
 src/content/              페이지별 본문·FAQ·가이드 (JS 문자열)
 src/site/layout.js        공통 레이아웃, 메타태그, JSON-LD
+src/site/icons.js         Lucide 아이콘 SVG (lucide-static v0.469.0, ISC)
 src/styles/main.css       스타일 (화면 + 인쇄용 시트)
 scripts/build.mjs         정적 사이트 생성 + 품질 게이트
 scripts/preview.mjs       로컬 프리뷰 서버
 scripts/verify_ui.py      1차 브라우저 검증
 scripts/verify_v2.py      기록장·복사·인쇄·신규 계산기 포함 브라우저 전수 검증
+scripts/review_shots.py   데스크톱(1440x900)·모바일(390x844) 화면 점검 스크린샷
 tests/calc.test.mjs       계산 테스트 (node:test)
 ```
+
+## 디자인
+
+- 본문 폰트는 Pretendard Variable(jsDelivr 웹폰트)이고, 시스템 폰트로 안전하게 폴백합니다.
+- 아이콘은 Lucide(ISC) SVG를 `src/site/icons.js`에 인라인해 씁니다. 아이콘을 추가할 때는 같은 24x24 stroke 규격으로 넣습니다.
+- 색은 따뜻한 종이색 배경(`#f3efe9`), 잉크(`#171410`), 테라코타 포인트(`#a4501f`) 세 축으로만 씁니다. 새 색을 늘리지 마세요.
+- 콘텐츠 축은 1160px 컨테이너 하나로 통일하고, 글은 720px 이하로 끊어 읽기 폭을 지킵니다.
 
 ## 명령
 

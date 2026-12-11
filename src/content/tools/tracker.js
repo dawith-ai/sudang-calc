@@ -32,7 +32,7 @@ export const page = {
   </div>
 
   <section class="section track-section" aria-labelledby="track-title">
-    <div class="section-head">
+    <div class="section-head section-head-center">
       <h2 id="track-title">기록 요약</h2>
       <p>선택한 기간의 수당 합계와 프리랜서 세후 합계를 나눠서 보여줍니다.</p>
     </div>

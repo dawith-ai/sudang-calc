@@ -6,3 +6,5 @@ dist/
 .netlify
 screenshots/
 *.zip
+
+.icons/
