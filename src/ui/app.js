@@ -364,7 +364,7 @@ function initOtherIncome(form) {
       [`필요경비(${rateLabel})`, won(r.expense)],
       ["과세표준", won(r.taxable)],
       ["소득세 20%", won(r.incomeTax), "minus"],
-      ["지방소득세 2%", won(r.localTax), "minus"],
+      ["지방소득세(소득세의 10%)", won(r.localTax), "minus"],
       ["공제 합계", won(r.totalTax), "minus"],
       ["실지급액", won(r.net), "total"]
     ]) +
