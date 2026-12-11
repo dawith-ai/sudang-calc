@@ -96,10 +96,40 @@ function smallNote(text) {
   return `<p class="form-note">${text}</p>`;
 }
 
-function summary(big, unit, sub) {
-  return `<div class="result-head"><span>계산 결과</span></div>
+function summary(big, unit, sub, metrics = []) {
+  const tiles = metrics.length
+    ? `<div class="key-metrics">${metrics
+        .map(([label, value]) => `<div class="key-metric"><span>${label}</span><strong>${value}</strong></div>`)
+        .join("")}</div>`
+    : "";
+  return `<div class="result-hero">
+    <div class="result-head"><span>계산 결과</span></div>
     <p class="big">${big}<small>${unit}</small></p>
-    <p class="big-sub">${sub}</p>`;
+    <p class="big-sub">${sub}</p>
+    ${tiles}
+  </div>`;
+}
+
+/* 모바일에서 폼을 채우는 동안에도 결과 숫자가 보이게 한다 */
+function updateMini(form) {
+  const mini = document.getElementById("mini-result");
+  if (!mini) return;
+  const target = out(form);
+  const big = target?.querySelector(".big");
+  const valueEl = mini.querySelector("[data-mini-value]");
+  const labelEl = mini.querySelector("[data-mini-label]");
+  if (!big || !big.firstChild) {
+    mini.hidden = true;
+    return;
+  }
+  const value = String(big.firstChild.textContent || "").trim();
+  if (!value) {
+    mini.hidden = true;
+    return;
+  }
+  if (valueEl) valueEl.textContent = value;
+  if (labelEl) labelEl.textContent = big.querySelector("small")?.textContent?.trim() || "계산 결과";
+  mini.hidden = false;
 }
 
 /* ------------------------------------------------------------------
@@ -298,7 +328,11 @@ function initOrdinaryWage(form) {
       );
 
   target.innerHTML =
-    summary(won(r.hourlyWage), "통상시급", `1일 통상임금 ${won(r.dailyWage)} (${dailyHours}시간 기준)`) +
+    summary(won(r.hourlyWage), "통상시급", `1일 통상임금 ${won(r.dailyWage)} (${dailyHours}시간 기준)`, [
+      ["1일 통상임금", won(r.dailyWage)],
+      ["월 소정근로", h(r.monthlyHours)],
+      ["최저임금 대비", pct(r.hourlyWage / MINIMUM_WAGE_2026)]
+    ]) +
     list([
       ["월 통상임금", won(r.monthlyWage)],
       ["월 소정근로시간", `${h(r.monthlyHours)} (주 ${weeklyHours}시간 기준)`],
@@ -349,7 +383,11 @@ function initAnnualLeave(form) {
   }
 
   target.innerHTML =
-    summary(won(r.amount), "연차수당", `${r.unusedDays}일 × 1일 통상임금 ${won(r.dailyWage)}`) +
+    summary(won(r.amount), "연차수당", `${r.unusedDays}일 × 1일 통상임금 ${won(r.dailyWage)}`, [
+      ["법정 연차", `${r.entitlement}일`],
+      ["미사용", `${r.unusedDays}일`],
+      ["1일 통상임금", won(r.dailyWage)]
+    ]) +
     list([
       ["법정 연차일수", `${r.entitlement}일`],
       ["미사용 연차일수", `${r.unusedDays}일`],
@@ -419,7 +457,11 @@ function initOvertime(form) {
   }
 
   target.innerHTML =
-    summary(won(r.total), "총 가산수당", `기본급 ${won(r.baseTotal)} + 가산 ${won(r.premiumTotal)} (${h(r.totalHours)})`) +
+    summary(won(r.total), "총 가산수당", `기본급 ${won(r.baseTotal)} + 가산 ${won(r.premiumTotal)} (${h(r.totalHours)})`, [
+      ["기본급", won(r.baseTotal)],
+      ["가산수당", won(r.premiumTotal)],
+      ["총 근로시간", h(r.totalHours)]
+    ]) +
     list([
       ...rows,
       ["기본급 합계", won(r.baseTotal)],
@@ -507,7 +549,11 @@ function initWeeklyHoliday(form) {
   }
 
   target.innerHTML =
-    summary(won(r.weeklyPay), "주휴수당(1주)", `월 환산 ${won(r.monthlyPay)} (4.345주 기준)`) +
+    summary(won(r.weeklyPay), "주휴수당(1주)", `월 환산 ${won(r.monthlyPay)} (4.345주 기준)`, [
+      ["주휴 인정시간", h(r.holidayHours)],
+      ["월 환산", won(r.monthlyPay)],
+      ["연 환산", won(r.monthlyPay * 12)]
+    ]) +
     list([
       ["주 소정근로시간", h(weekly)],
       ["주휴 인정시간", h(r.holidayHours)],
@@ -554,7 +600,11 @@ function initFreelance(form) {
   if (mode === "reverse") {
     const r = grossFromNet(amount);
     target.innerHTML =
-      summary(won(r.gross), "계약금액", `실지급 ${won(r.net)} 기준 역산`) +
+      summary(won(r.gross), "계약금액", `실지급 ${won(r.net)} 기준 역산`, [
+        ["실지급액", won(r.requestedNet)],
+        ["공제 합계", won(r.totalTax)],
+        ["실효세율", pct(r.gross ? r.totalTax / r.gross : 0)]
+      ]) +
       list([
         ["실지급액(요청)", won(r.requestedNet)],
         ["소득세 3%", won(r.incomeTax)],
@@ -606,14 +656,18 @@ function initFreelance(form) {
 
   const r = calcBusinessWithholding(amount, { smallAmountExempt });
   target.innerHTML =
-    summary(won(r.net), "실지급액", `계약금액 ${won(r.gross)}에서 ${won(r.totalTax)} 공제`) +
+    summary(won(r.net), "실지급액", `계약금액 ${won(r.gross)}에서 ${won(r.totalTax)} 공제`, [
+      ["계약금액", won(r.gross)],
+      ["공제 합계", won(r.totalTax)],
+      ["실효세율", pct(r.effectiveRate)]
+    ]) +
     list([
       ["계약금액(세전)", won(r.gross)],
       ["소득세 3%", won(r.incomeTax), "minus"],
       ["지방소득세 0.3%", won(r.localTax), "minus"],
       ["공제 합계", won(r.totalTax), "minus"],
-      ["실지급액", won(r.net)],
-      ["실효세율", pct(r.effectiveRate), "total"]
+      ["실지급액", won(r.net), "total"],
+      ["실효세율", pct(r.effectiveRate)]
     ]) +
     (r.exempt
       ? note("소득세가 1,000원 미만이라 소액부징수로 세금을 떼지 않았습니다. 실제 지급처가 징수하는지 확인하세요.")
@@ -675,7 +729,11 @@ function initBusinessIncome(form) {
   const yearlyNet = monthlyNet * 12;
 
   target.innerHTML =
-    summary(won(r.net), "건당 실지급액", `${count}건 기준 월 실지급 ${won(monthlyNet)}`) +
+    summary(won(r.net), "건당 실지급액", `${count}건 기준 월 실지급 ${won(monthlyNet)}`, [
+      ["월 실지급", won(monthlyNet)],
+      ["월 공제", won(monthlyTax)],
+      ["연 실지급", won(yearlyNet)]
+    ]) +
     list([
       ["건당 지급액", won(r.gross)],
       ["소득세 3%", won(r.incomeTax), "minus"],
@@ -713,7 +771,11 @@ function initOtherIncome(form) {
   const rateLabel = `${Math.round(r.expenseRate * 100)}%`;
 
   target.innerHTML =
-    summary(won(r.net), "실지급액", `공제 ${won(r.totalTax)} (실효 ${pct(r.effectiveRate)})`) +
+    summary(won(r.net), "실지급액", `공제 ${won(r.totalTax)} (실효 ${pct(r.effectiveRate)})`, [
+      ["지급액", won(r.gross)],
+      ["공제 합계", won(r.totalTax)],
+      ["실효세율", pct(r.effectiveRate)]
+    ]) +
     list([
       ["지급액", won(r.gross)],
       [`필요경비(${rateLabel})`, won(r.expense)],
@@ -780,7 +842,11 @@ function initComprehensiveWage(form) {
         );
 
   target.innerHTML =
-    summary(won(r.basePay), "기본급(월)", `통상시급 ${won2(r.hourlyWage)} · 고정연장수당 ${won(r.fixedOtPay)}`) +
+    summary(won(r.basePay), "기본급(월)", `통상시급 ${won2(r.hourlyWage)} · 고정연장수당 ${won(r.fixedOtPay)}`, [
+      ["월 급여", won(r.monthlyWage)],
+      ["고정연장수당", won(r.fixedOtPay)],
+      ["추가 청구액", won(r.extraClaim)]
+    ]) +
     list([
       ["계약 연봉", won(r.annualSalary)],
       ["월 급여", won(r.monthlyWage)],
@@ -854,7 +920,12 @@ function initShiftAllowance(form) {
     summary(
       won(r.totalPremium),
       "야간가산수당(추가분)",
-      `야간 ${h(r.totalNightHours)} · 기본 포함 총액 ${won(r.totalWithBase)}`
+      `야간 ${h(r.totalNightHours)} · 기본 포함 총액 ${won(r.totalWithBase)}`,
+      [
+        ["야간 시간", h(r.totalNightHours)],
+        ["기본 포함 총액", won(r.totalWithBase)],
+        ["연 환산 가산", won(r.yearlyPremium)]
+      ]
     ) +
     list([
       ["월 통상임금", won(r.monthlyWage)],
@@ -1113,7 +1184,10 @@ document.querySelectorAll("form[data-calc]").forEach((form) => {
   const render = CALCULATORS[key];
   if (!render) return;
   bindMoneyInputs(form);
-  const run = () => render(form);
+  const run = () => {
+    render(form);
+    updateMini(form);
+  };
   form.addEventListener("input", run);
   form.addEventListener("change", run);
   form.addEventListener("submit", (event) => {
@@ -1126,5 +1200,24 @@ document.querySelectorAll("form[data-calc]").forEach((form) => {
   run();
 });
 
+/* 모바일 하단 결과 바: 결과 카드가 화면에 들어오면 숨기고, 누르면 결과로 이동한다 */
+function setupMini() {
+  const mini = document.getElementById("mini-result");
+  const panel = document.querySelector(".calc-result");
+  if (!mini || !panel) return;
+  mini.querySelector("[data-mini-jump]")?.addEventListener("click", () => {
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      mini.classList.toggle("off", entries.some((entry) => entry.isIntersecting));
+    },
+    { threshold: 0 }
+  );
+  observer.observe(panel);
+}
+
 bindActions();
 initTracker();
+setupMini();

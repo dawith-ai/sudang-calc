@@ -272,6 +272,7 @@ export function renderPage(page, allTools = []) {
 <meta name="robots" content="${page.noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}">
 <meta name="theme-color" content="#ffffff">
 <meta name="google-adsense-account" content="${SITE.adsenseClient}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:locale" content="ko_KR">
@@ -297,6 +298,11 @@ ${page.kind === "tool" || page.kind === "guide" ? `<div class="wrap">${disclaime
 ${relatedBlock(page.related, allTools)}
 </main>
 ${footer()}
+${page.kind === "tool" ? `<div class="mini-result" id="mini-result" hidden>
+  <span class="mini-result-label" data-mini-label>계산 결과</span>
+  <strong data-mini-value>0원</strong>
+  <button type="button" class="mini-result-jump" data-mini-jump>내역 보기</button>
+</div>` : ""}
 <script type="module" src="/assets/ui/app.js"></script>
 </body>
 </html>
