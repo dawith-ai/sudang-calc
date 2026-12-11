@@ -57,3 +57,46 @@ export function calcAllowances({ hourlyWage = 0, hours = {}, smallBusiness = fal
     hourlyWage: hourly
   };
 }
+
+/**
+ * 급여명세서에 찍힌 가산수당과 법정 계산액을 비교한다.
+ * 반올림·수당 항목 차이를 감안해 기본 허용 오차는 1,000원으로 둔다.
+ *
+ * @param {object} input
+ * @param {number} input.legalAmount 법정 계산액
+ * @param {number} input.statementAmount 명세서에 찍힌 금액
+ * @param {number} input.tolerance 허용 오차(원)
+ */
+export function judgeStatement({ legalAmount = 0, statementAmount = 0, tolerance = 1000 } = {}) {
+  const legal = Math.round(Number(legalAmount) || 0);
+  const statement = Math.round(Number(statementAmount) || 0);
+  const limit = Math.max(0, Number(tolerance) || 0);
+  const diff = statement - legal;
+
+  if (legal <= 0) {
+    return { legal, statement, diff, tolerance: limit, status: "none", label: "계산값 없음", tone: "neutral" };
+  }
+  if (Math.abs(diff) <= limit) {
+    return { legal, statement, diff, tolerance: limit, status: "match", label: "정상", tone: "ok" };
+  }
+  if (diff < 0) {
+    return {
+      legal,
+      statement,
+      diff,
+      tolerance: limit,
+      status: "short",
+      label: "미지급 의심",
+      tone: "warn"
+    };
+  }
+  return {
+    legal,
+    statement,
+    diff,
+    tolerance: limit,
+    status: "over",
+    label: "초과 지급",
+    tone: "over"
+  };
+}

@@ -16,6 +16,7 @@ export const page = {
       <a class="chip" href="/ordinary-wage/">통상임금 계산하기</a>
       <a class="chip" href="/overtime/">야간·연장수당 계산</a>
       <a class="chip" href="/freelance-3-3/">3.3% 실지급액 계산</a>
+      <a class="chip" href="/calculators/comprehensive-wage/">포괄임금 역산</a>
     </div>
   </div>
 </section>
@@ -24,7 +25,7 @@ export const page = {
   <section class="section" id="tools">
     <div class="section-head">
       <h2>무엇을 계산할까요</h2>
-      <p>급여명세서를 받았을 때, 프리랜서 계약을 할 때 바로 쓰는 계산기 7개입니다.</p>
+      <p>급여명세서를 받았을 때, 프리랜서 계약을 할 때 바로 쓰는 계산기 9개와 정산 기록장입니다.</p>
     </div>
 
     <h3 class="group-title" id="sudang">A. 수당·통상임금</h3>
@@ -76,6 +77,33 @@ export const page = {
         <span class="card-more">계산하러 가기</span>
       </a>
     </div>
+
+    <h3 class="group-title" id="shift">C. 포괄임금·교대근무</h3>
+    <div class="grid grid-2">
+      <a class="card card-link" href="/calculators/comprehensive-wage/">
+        <span class="card-tag">포괄임금</span>
+        <h3>포괄임금제 역산·분석기</h3>
+        <p>계약 연봉과 고정연장시간으로 기본급, 고정연장수당, 실제 통상시급과 약정 초과 청구액을 계산합니다.</p>
+        <span class="card-more">계산하러 가기</span>
+      </a>
+      <a class="card card-link" href="/calculators/shift-allowance/">
+        <span class="card-tag">교대근무</span>
+        <h3>교대근무 야간수당 계산기</h3>
+        <p>3조 2교대·4조 2교대 근무표의 야간 횟수로 야간가산 0.5배와 휴일 중복 수당을 계산합니다.</p>
+        <span class="card-more">계산하러 가기</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="tracker">
+    <div class="callout track-promo">
+      <div>
+        <span class="card-tag">정산 기록장</span>
+        <h2>계산한 수당을 월별로 모아 두세요</h2>
+        <p>계산기 결과를 “이번 달 정산 기록장에 추가”로 남기면 월별 수당 합계와 프리랜서 세후 합계를 한 화면에서 봅니다. 기록은 서버가 아니라 내 브라우저에만 저장되고, CSV로 내려받아 엑셀에서 정리할 수 있습니다.</p>
+      </div>
+      <a class="chip chip-strong" href="/tracker/">정산 기록장 열기</a>
+    </div>
   </section>
 
   <section class="section">
@@ -104,7 +132,7 @@ export const page = {
       <div class="card">
         <span class="card-tag">개인정보</span>
         <h3>브라우저에서만 계산</h3>
-        <p>입력한 금액과 근로시간은 서버로 전송되지 않습니다. 자바스크립트로 화면 안에서 계산하고 저장하지 않습니다.</p>
+        <p>입력한 금액과 근로시간은 서버로 전송되지 않습니다. 화면 안에서 자바스크립트로 계산하고, “정산 기록장에 추가”를 눌렀을 때만 내 브라우저에 저장합니다.</p>
       </div>
       <div class="card">
         <span class="card-tag">기준일</span>
@@ -159,7 +187,7 @@ export const page = {
     },
     {
       q: "입력한 금액이 서버에 저장되나요?",
-      a: "<p>저장되지 않습니다. 모든 계산은 브라우저에서 자바스크립트로 처리되고, 입력값을 서버로 보내지 않습니다. 자세한 내용은 개인정보처리방침에 적어 두었습니다.</p>"
+      a: "<p>서버에는 저장되지 않습니다. 모든 계산은 브라우저에서 자바스크립트로 처리되고, 입력값을 서버로 보내지 않습니다. 계산 결과를 정산 기록장에 추가하면 내 브라우저 localStorage에만 남고, 기록장에서 직접 삭제할 수 있습니다.</p>"
     },
     {
       q: "2026년 기준은 언제까지 유효한가요?",

@@ -6,6 +6,9 @@ import { page as weeklyHoliday } from "./tools/weekly-holiday.js";
 import { page as freelance } from "./tools/freelance.js";
 import { page as businessIncome } from "./tools/business-income.js";
 import { page as otherIncome } from "./tools/other-income.js";
+import { page as comprehensiveWage } from "./tools/comprehensive-wage.js";
+import { page as shiftAllowance } from "./tools/shift-allowance.js";
+import { page as tracker } from "./tools/tracker.js";
 import { page as about } from "./about.js";
 import { page as contact } from "./contact.js";
 import { page as privacy } from "./privacy.js";
@@ -23,9 +26,11 @@ export const tools = [
   weeklyHoliday,
   freelance,
   businessIncome,
-  otherIncome
+  otherIncome,
+  comprehensiveWage,
+  shiftAllowance
 ];
 
 export const guides = [guideOvertime, guide209, guideFive, guide33];
 
-export const pages = [home, ...tools, ...guides, guidesIndex, about, contact, privacy, terms];
+export const pages = [home, ...tools, tracker, ...guides, guidesIndex, about, contact, privacy, terms];

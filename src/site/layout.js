@@ -8,8 +8,12 @@ const TOOL_NAV = [
   ["weekly-holiday", "주휴수당"],
   ["freelance-3-3", "3.3% 원천징수"],
   ["business-income", "사업소득"],
-  ["other-income", "기타소득"]
+  ["other-income", "기타소득"],
+  ["comprehensive-wage", "포괄임금제", "/calculators/comprehensive-wage/"],
+  ["shift-allowance", "교대·야간", "/calculators/shift-allowance/"]
 ];
+
+const toolHref = (slug, path) => path || `/${slug}/`;
 
 const GUIDE_NAV = [
   ["overtime-rates", "가산수당 1.5배·2배 계산 구조"],
@@ -20,8 +24,8 @@ const GUIDE_NAV = [
 
 function header(active = "") {
   const toolLinks = TOOL_NAV.map(
-    ([slug, label]) =>
-      `<li><a href="/${slug}/"${active === slug ? ' aria-current="page"' : ""}>${label}</a></li>`
+    ([slug, label, path]) =>
+      `<li><a href="${toolHref(slug, path)}"${active === slug ? ' aria-current="page"' : ""}>${label}</a></li>`
   ).join("");
 
   return `<header class="site-header">
@@ -33,8 +37,9 @@ function header(active = "") {
     <nav class="site-nav" aria-label="주요 메뉴">
       <details class="nav-drop">
         <summary>계산기</summary>
-        <ul>${toolLinks}</ul>
+        <ul>${toolLinks}<li class="nav-drop-tracker"><a href="/tracker/"${active === "tracker" ? ' aria-current="page"' : ""}>정산 기록장</a></li></ul>
       </details>
+      <a class="nav-tracker" href="/tracker/"${active === "tracker" ? ' aria-current="page"' : ""}>정산 기록장</a>
       <a href="/guides/"${active === "guides" ? ' aria-current="page"' : ""}>가이드</a>
       <a href="/about/"${active === "about" ? ' aria-current="page"' : ""}>소개</a>
     </nav>
@@ -43,7 +48,9 @@ function header(active = "") {
 }
 
 function footer() {
-  const toolLinks = TOOL_NAV.map(([slug, label]) => `<li><a href="/${slug}/">${label}</a></li>`).join("");
+  const toolLinks = TOOL_NAV.map(
+    ([slug, label, path]) => `<li><a href="${toolHref(slug, path)}">${label}</a></li>`
+  ).join("");
   const guideLinks = GUIDE_NAV.map(
     ([slug, label]) => `<li><a href="/guides/${slug}/">${label}</a></li>`
   ).join("");
@@ -65,6 +72,7 @@ function footer() {
     <div>
       <p class="footer-title">사이트</p>
       <ul>
+        <li><a href="/tracker/">정산 기록장</a></li>
         <li><a href="/about/">소개</a></li>
         <li><a href="/contact/">문의</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
@@ -115,7 +123,7 @@ function relatedBlock(related = [], allTools = []) {
     .map((slug) => bySlug.get(slug))
     .filter(Boolean)
     .map(
-      (tool) => `<a class="card card-link" href="/${tool.slug}/">
+      (tool) => `<a class="card card-link" href="${pagePath(tool)}">
         <span class="card-tag">${esc(tool.category)}</span>
         <h3>${esc(tool.navLabel)} 계산기</h3>
         <p>${esc(tool.summary)}</p>

@@ -48,9 +48,11 @@ export const page = {
       <li><strong>가산율</strong>: 연장 1.5배, 야간 1.5배, 연장+야간 2배, 휴일 8시간 이내 1.5배, 초과 2배, 휴일 야간 2배 또는 2.5배.</li>
       <li><strong>원천징수</strong>: 사업소득 3.3%(소득세 3% + 지방소득세 0.3%), 기타소득 8.8%(필요경비 60% 기준).</li>
       <li><strong>소액부징수</strong>: 소득세가 1,000원 미만이면 징수하지 않습니다(소득세법 제86조).</li>
+      <li><strong>정산 기록장</strong>: 계산 결과는 서버에 저장하지 않고, 이용자가 추가를 누를 때만 브라우저 localStorage에 최대 500건 보관합니다.</li>
     </ul>
     <h2>함께 보면 좋은 계산기</h2>
     <p>가이드를 읽은 뒤에는 <a href="/ordinary-wage/">통상임금 계산기</a>로 시급을 확인하고, <a href="/overtime/">야간·연장·휴일수당 계산기</a>, <a href="/annual-leave/">연차수당 계산기</a>, <a href="/weekly-holiday/">주휴수당 계산기</a> 순서로 계산해 보세요. 프리랜서라면 <a href="/freelance-3-3/">3.3% 원천징수 계산기</a>와 <a href="/other-income/">기타소득 원천징수 계산기</a>를 함께 비교하면 좋습니다.</p>
+    <p>포괄임금 계약이라면 <a href="/calculators/comprehensive-wage/">포괄임금제 역산·분석기</a>로 기본급과 통상시급을 확인하고, 교대근무자는 <a href="/calculators/shift-allowance/">교대근무 야간수당 계산기</a>로 야간 중복 수당을 따로 계산하세요. 계산 결과는 <a href="/tracker/">정산 기록장</a>에 모아 월별로 비교할 수 있습니다.</p>
   </div>
 </div>
 `

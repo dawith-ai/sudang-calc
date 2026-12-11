@@ -17,20 +17,33 @@
 | `/freelance-3-3/` | 3.3% 원천징수, 실지급액↔계약금액 역산 |
 | `/business-income/` | 사업소득 3.3%, 건당·월·연 합계 |
 | `/other-income/` | 기타소득 8.8%·4.4%·22% (필요경비율별) |
+| `/calculators/comprehensive-wage/` | 포괄임금제 역산 (연봉·고정연장시간 → 기본급·고정연장수당·통상시급, 약정 초과 청구액) |
+| `/calculators/shift-allowance/` | 교대근무 야간수당 (3조·4조 2교대, 야간 0.5배, 휴일 중복 2배·2.5배) |
+| `/tracker/` | 정산 기록장 (월별 필터, 수당·프리랜서 합계, 건별 삭제, CSV, 인쇄) |
 
 가이드 4편(`/guides/`), 소개·문의·개인정보처리방침·이용약관, `robots.txt`, `sitemap.xml`, 루트 `ads.txt`를 포함합니다.
+
+## 체류·재방문 기능 (서버 없음)
+
+- **정산 기록장**: 야간·연장·휴일수당, 주휴수당, 3.3% 원천징수, 포괄임금제, 교대근무 계산기 결과 화면의 "이번 달 정산 기록장에 추가" 버튼으로 `localStorage`(키 `sudangcalc.tracker.v1`)에 최대 500건을 저장합니다. 서버로 전송하지 않습니다.
+- **요약 복사**: `navigator.clipboard`로 카톡·메일 붙여넣기용 텍스트를 만들고, 실패하면 textarea + `execCommand`로 대체합니다.
+- **정산 명세서·청구서 인쇄**: `@media print` 전용 `#ot-print-sheet`, `#fr-print-sheet` 뷰를 `window.print()`로 출력합니다. `body.print-ready`가 인쇄 중에만 화면 요소를 숨깁니다.
+- **명세서 오차 검증**: 야간·연장·휴일 계산기에서 법정 계산액과 명세서 금액을 비교해 미지급 의심(1,000원 초과 부족) / 정상(±1,000원) / 초과 지급으로 판정합니다.
 
 ## 구조
 
 ```
 site.config.js            사이트 이름, 도메인, AdSense 게시자 ID, 최저임금
 src/lib/calc/*.js         계산 로직 (브라우저와 테스트가 같은 파일을 씀)
-src/ui/app.js             계산기 폼과 결과 렌더링
+src/lib/calc/tracker.js   기록장 데이터 정리·집계·CSV (순수 함수)
+src/ui/app.js             계산기 폼과 결과 렌더링, 기록장 화면, 복사·인쇄
 src/content/              페이지별 본문·FAQ·가이드 (JS 문자열)
 src/site/layout.js        공통 레이아웃, 메타태그, JSON-LD
-src/styles/main.css       스타일
+src/styles/main.css       스타일 (화면 + 인쇄용 시트)
 scripts/build.mjs         정적 사이트 생성 + 품질 게이트
 scripts/preview.mjs       로컬 프리뷰 서버
+scripts/verify_ui.py      1차 브라우저 검증
+scripts/verify_v2.py      기록장·복사·인쇄·신규 계산기 포함 브라우저 전수 검증
 tests/calc.test.mjs       계산 테스트 (node:test)
 ```
 
@@ -41,6 +54,7 @@ npm test          # 계산 테스트
 npm run build     # dist/ 생성 (품질 게이트 포함)
 npm run preview   # dist/ 로컬 프리뷰 (http://127.0.0.1:4173)
 npm run verify    # 테스트 + 빌드
+python3 scripts/verify_v2.py   # Playwright 브라우저 전수 검증 (기록장·복사·인쇄 포함)
 ```
 
 빌드 품질 게이트는 다음을 확인하고, 하나라도 어기면 실패합니다.

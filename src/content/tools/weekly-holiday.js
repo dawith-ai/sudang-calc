@@ -69,7 +69,15 @@ export const page = {
         </div>
         <p class="form-note">주휴수당은 5인 미만 사업장에도 적용됩니다. 입력값은 브라우저 안에서만 계산됩니다.</p>
       </form>
-      <div class="calc-result" id="wh-result" aria-live="polite"></div>
+      <div class="calc-result">
+        <div id="wh-result" aria-live="polite"></div>
+        <div class="calc-actions" data-actions="weekly-holiday">
+          <label class="month-pick">기록 월 <input type="month" data-track-month></label>
+          <button type="button" class="btn btn-primary" data-track-add>이번 달 정산 기록장에 추가</button>
+          <button type="button" class="btn btn-ghost" data-copy>요약 복사</button>
+          <p class="track-status" data-track-status aria-live="polite"></p>
+        </div>
+      </div>
     </div>
   </section>
 

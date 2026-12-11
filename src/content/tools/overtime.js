@@ -108,11 +108,36 @@ export const page = {
           <input id="ot-small" name="smallBusiness" type="checkbox">
           <span>5인 미만 사업장 (가산수당 미적용)</span>
         </label>
+
+        <label class="checkrow verify-toggle" for="ot-verify" style="margin-top:14px">
+          <input id="ot-verify" name="verifyStatement" type="checkbox">
+          <span>내 급여명세서와 비교 (오차 검증)</span>
+        </label>
+        <div class="verify-box" id="ot-verify-box" hidden>
+          <div class="field full">
+            <label for="ot-statement">실제 명세서에 찍힌 가산수당(원)</label>
+            <div class="input-unit">
+              <input id="ot-statement" name="statementAmount" type="text" inputmode="numeric" data-money value="0" autocomplete="off">
+              <span class="unit">원</span>
+            </div>
+            <span class="hint">명세서의 연장·야간·휴일수당을 모두 더한 금액. 1,000원 이내 차이는 정상으로 봅니다.</span>
+          </div>
+        </div>
         <p class="form-note">입력하는 즉시 계산됩니다. 중복 시간을 따로 입력하면 이중 계산을 피할 수 있습니다.</p>
       </form>
-      <div class="calc-result" id="ot-result" aria-live="polite"></div>
+      <div class="calc-result">
+        <div id="ot-result" aria-live="polite"></div>
+        <div class="calc-actions" data-actions="overtime">
+          <label class="month-pick">기록 월 <input type="month" data-track-month></label>
+          <button type="button" class="btn btn-primary" data-track-add>이번 달 정산 기록장에 추가</button>
+          <button type="button" class="btn btn-ghost" data-print>정산 명세서 인쇄</button>
+          <button type="button" class="btn btn-ghost" data-copy>요약 복사</button>
+          <p class="track-status" data-track-status aria-live="polite"></p>
+        </div>
+      </div>
     </div>
   </section>
+  <section class="print-sheet" id="ot-print-sheet" aria-hidden="true"></section>
 
   <section class="section">
     <div class="prose">

@@ -123,8 +123,8 @@ async function main() {
       h1: "페이지를 찾을 수 없습니다",
       noindex: true,
       body: `<div class="wrap"><h1 class="page-title">페이지를 찾을 수 없습니다</h1><div class="prose" style="margin-top:20px"><p>주소가 바뀌었거나 잘못 입력되었습니다. 아래 계산기에서 원하는 항목을 찾아보세요.</p><ul>${tools
-        .map((tool) => `<li><a href="/${tool.slug}/">${tool.navLabel} 계산기</a></li>`)
-        .join("")}</ul><p><a href="/">홈으로 이동</a></p></div></div>`
+        .map((tool) => `<li><a href="${pagePath(tool)}">${tool.navLabel} 계산기</a></li>`)
+        .join("")}<li><a href="/tracker/">정산 기록장</a></li></ul><p><a href="/">홈으로 이동</a></p></div></div>`
     },
     tools
   );

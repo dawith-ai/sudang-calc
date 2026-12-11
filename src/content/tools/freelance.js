@@ -55,9 +55,19 @@ export const page = {
         </label>
         <p class="form-note">3.3%는 소득세 3%와 지방소득세 0.3%를 합한 비율입니다. 지급처가 세금을 떼지 않았다면 3.3%를 적용하지 않습니다.</p>
       </form>
-      <div class="calc-result" id="fr-result" aria-live="polite"></div>
+      <div class="calc-result">
+        <div id="fr-result" aria-live="polite"></div>
+        <div class="calc-actions" data-actions="freelance">
+          <label class="month-pick">기록 월 <input type="month" data-track-month></label>
+          <button type="button" class="btn btn-primary" data-track-add>이번 달 정산 기록장에 추가</button>
+          <button type="button" class="btn btn-ghost" data-print>정산 청구서 인쇄</button>
+          <button type="button" class="btn btn-ghost" data-copy>요약 복사</button>
+          <p class="track-status" data-track-status aria-live="polite"></p>
+        </div>
+      </div>
     </div>
   </section>
+  <section class="print-sheet" id="fr-print-sheet" aria-hidden="true"></section>
 
   <section class="section">
     <div class="prose">

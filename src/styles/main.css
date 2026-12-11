@@ -1325,3 +1325,631 @@ img {
     box-shadow: none;
   }
 }
+
+/* ---------------------------------------------------------------
+   정산 기록장 연동 (계산 결과 저장, 요약 복사, 인쇄)
+--------------------------------------------------------------- */
+.calc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.month-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.month-pick input[type="month"] {
+  height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.btn:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.btn-primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  color: #fff;
+}
+
+.btn-danger {
+  border-color: var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.btn-danger:hover {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.track-status {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.track-status.ok {
+  color: var(--money);
+}
+
+.track-status.warn {
+  color: var(--warn);
+}
+
+/* 명세서 오차 검증 */
+.verify-box {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--warn-line);
+  border-radius: 12px;
+  background: var(--warn-bg);
+}
+
+.verify-result {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--brand-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.verify-result.ok {
+  border-color: #bfe8d8;
+  background: var(--money-soft);
+}
+
+.verify-result.warn {
+  border-color: var(--warn-line);
+  background: var(--warn-bg);
+}
+
+.verify-result.over {
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+}
+
+.verify-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.verify-head span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.verify-badge {
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.verify-badge.ok {
+  border-color: #bfe8d8;
+  color: var(--money);
+}
+
+.verify-badge.warn {
+  border-color: var(--warn-line);
+  color: var(--warn);
+}
+
+.verify-badge.over {
+  border-color: var(--brand-line);
+  color: var(--brand-dark);
+}
+
+.verify-msg {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 기록장 페이지 */
+.privacy-note {
+  max-width: none;
+  margin: 24px 0 0;
+}
+
+.privacy-note strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.privacy-note p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.track-section {
+  padding-top: 30px;
+}
+
+.track-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.track-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.track-stat-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.track-stat strong {
+  color: var(--brand-dark);
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.track-stat.muted strong {
+  color: var(--ink-soft);
+}
+
+.track-stat-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.track-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 14px;
+}
+
+.track-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.track-filter select {
+  height: 42px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%235a6472' d='M6 8 0 0h12z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  appearance: none;
+}
+
+.track-filter select:disabled {
+  color: var(--muted);
+  background-color: #f4f6fa;
+}
+
+.track-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.track-table table {
+  min-width: 640px;
+}
+
+.track-table td {
+  vertical-align: middle;
+}
+
+.track-month-row td {
+  background: #f4f6fa;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.track-when {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.track-detail {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+.track-kind {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.track-kind.freelance {
+  background: var(--money-soft);
+  color: var(--money);
+}
+
+.link-btn {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--warn);
+}
+
+.track-total-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 24px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.track-total-line strong {
+  color: var(--brand-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.track-empty {
+  padding: 32px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.track-empty-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.track-empty p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.track-empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.track-promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.track-promo h2 {
+  margin: 6px 0 8px;
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+
+.track-promo p {
+  max-width: 640px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+.chip-strong {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.chip-strong:hover {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* 인쇄용 정산서 */
+.print-sheet {
+  display: none;
+}
+
+.sheet {
+  max-width: 720px;
+  margin: 0 auto;
+  color: #111;
+}
+
+.sheet-head {
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #111;
+}
+
+.sheet-kicker {
+  margin: 0 0 4px;
+  color: #444;
+  font-size: 11pt;
+  letter-spacing: 0.12em;
+}
+
+.sheet-head h2 {
+  margin: 0 0 4px;
+  font-size: 20pt;
+  letter-spacing: -0.01em;
+}
+
+.sheet-sub {
+  margin: 0;
+  color: #333;
+  font-size: 10.5pt;
+}
+
+.sheet-meta {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-size: 10pt;
+}
+
+.sheet-meta th,
+.sheet-meta td {
+  padding: 6px 8px;
+  border: 1px solid #999;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sheet-meta th {
+  width: 28%;
+  background: #f2f2f2;
+  font-weight: 700;
+}
+
+.sheet-blank {
+  height: 26px;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5pt;
+}
+
+.sheet-table th,
+.sheet-table td {
+  padding: 8px;
+  border: 1px solid #999;
+  text-align: left;
+}
+
+.sheet-table thead th {
+  background: #f2f2f2;
+}
+
+.sheet-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sheet-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 2px solid #111;
+  font-size: 12pt;
+}
+
+.sheet-total strong {
+  font-size: 15pt;
+}
+
+.sheet-note {
+  margin: 12px 0 0;
+  color: #333;
+  font-size: 9.5pt;
+  line-height: 1.6;
+}
+
+.sheet-foot {
+  margin: 18px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #999;
+  color: #444;
+  font-size: 9pt;
+}
+
+@media (max-width: 960px) {
+  .track-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .track-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .calc-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .month-pick {
+    flex-basis: 100%;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body.print-ready .site-header,
+  body.print-ready .site-footer,
+  body.print-ready .breadcrumb,
+  body.print-ready .tool-hero,
+  body.print-ready .hero,
+  body.print-ready .calc,
+  body.print-ready .section,
+  body.print-ready .related,
+  body.print-ready .disclaimer,
+  body.print-ready .skip-link,
+  body.print-ready .noscript-note {
+    display: none !important;
+  }
+
+  body.print-ready {
+    background: #fff;
+  }
+
+  body.print-ready .print-sheet {
+    display: block !important;
+  }
+}
+
+/* 기록장 표: 계산기 페이지의 prose 표와 별개로 자체 여백을 준다 */
+.track-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.track-table th,
+.track-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.track-table thead th {
+  background: #f8f9fb;
+  color: var(--ink-soft);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.track-table th.num,
+.track-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.track-table .track-month-row td {
+  border-bottom: 1px solid var(--line);
+}
+
+/* 인쇄 시 표 배경과 선을 그대로 인쇄한다 */
+@media print {
+  .sheet {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet-meta th,
+  .sheet-table thead th {
+    background: #eee !important;
+  }
+}
+
+/* 작은 화면에서는 머리글 메뉴를 간결하게: 기록장은 계산기 메뉴 안에 있다 */
+@media (max-width: 720px) {
+  .site-nav > .nav-tracker {
+    display: none;
+  }
+}
