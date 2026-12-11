@@ -235,6 +235,7 @@ export function pagePath(page) {
 export function renderPage(page, allTools = []) {
   const isHome = page.kind === "home";
   const path = pagePath(page);
+  const assetVersion = SITE.updated.replace(/-/g, "");
   const canonical = SITE.url + path;
   const title = isHome ? `${SITE.name} | 2026년 수당·원천징수 계산기` : page.title;
   const description = page.description || SITE.description;
@@ -283,7 +284,7 @@ export function renderPage(page, allTools = []) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/assets/main.css">
+<link rel="stylesheet" href="/assets/main.css?v=${assetVersion}">
 <script type="application/ld+json">${jsonLd(page, crumbs)}</script>
 </head>
 <body>
@@ -303,7 +304,7 @@ ${page.kind === "tool" ? `<div class="mini-result" id="mini-result" hidden>
   <strong data-mini-value>0원</strong>
   <button type="button" class="mini-result-jump" data-mini-jump>내역 보기</button>
 </div>` : ""}
-<script type="module" src="/assets/ui/app.js"></script>
+<script type="module" src="/assets/ui/app.js?v=${assetVersion}"></script>
 </body>
 </html>
 `;
