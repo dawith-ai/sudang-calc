@@ -138,6 +138,11 @@ async function main() {
   }
   console.log(`\nOK: ${pages.length} pages, ${tools.length} calculators, ${guides.length} guides`);
   console.log(`SITE_URL=${SITE.url}`);
+  if (!process.env.SITE_URL) {
+    console.log(
+      "NOTE: SITE_URL not set. Building with the planned domain. Set SITE_URL at deploy time so canonical, sitemap and OG URLs match the live domain."
+    );
+  }
 }
 
 main().catch((error) => {

@@ -77,6 +77,8 @@ SITE_URL=https://sudangnote.com npm run build
 
 canonical, OG URL, sitemap, robots의 주소가 모두 `SITE_URL`을 따릅니다. 배포 환경변수도 함께 바꿔야 합니다.
 
+> 기본값 `https://sudangcalc.com`은 아직 구매하지 않은 계획 도메인입니다. 도메인 없이 Pages 임시 주소(`*.pages.dev`)로 먼저 배포하면 canonical이 소유하지 않은 주소를 가리키므로, 배포할 때는 반드시 실제 주소를 `SITE_URL`로 넣으세요. 빌드 로그에도 같은 안내가 출력됩니다.
+
 ## AdSense
 
 - 루트 `ads.txt`: `google.com, pub-1665352834716057, DIRECT, f08c47fec0942fa0`
