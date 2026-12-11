@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="수당계산소">
+  <rect width="64" height="64" rx="14" fill="#2450d8"/>
+  <rect x="14" y="12" width="36" height="40" rx="6" fill="#ffffff"/>
+  <rect x="20" y="18" width="24" height="9" rx="2.5" fill="#d7e0ff"/>
+  <g fill="#2450d8">
+    <rect x="20" y="32" width="7" height="7" rx="1.6"/>
+    <rect x="29" y="32" width="7" height="7" rx="1.6"/>
+    <rect x="38" y="32" width="7" height="7" rx="1.6"/>
+    <rect x="20" y="42" width="7" height="7" rx="1.6"/>
+    <rect x="29" y="42" width="7" height="7" rx="1.6"/>
+    <rect x="38" y="42" width="7" height="7" rx="1.6"/>
+  </g>
+</svg>

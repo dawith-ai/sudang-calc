@@ -1,0 +1,97 @@
+# 수당계산소 (sudang-calc)
+
+수당·통상임금과 원천징수를 계산하는 정적 웹 도구입니다. 서버 없이 브라우저에서만 계산하고, 빌드 결과물은 HTML·CSS·JS 정적 파일입니다.
+
+- 사이트 이름: 수당계산소
+- 기본 도메인 설정: `https://sudangcalc.com` (구매 전, `SITE_URL` 환경변수로 교체 가능)
+- 기준일: 2026-12-11, 2026년 최저임금 10,320원 반영
+
+## 계산기
+
+| 경로 | 내용 |
+| --- | --- |
+| `/ordinary-wage/` | 통상임금·통상시급·1일 통상임금 (209시간, 최저임금 비교) |
+| `/overtime/` | 연장·야간·휴일 가산수당 (1.5배, 2배, 2.5배, 5인 미만 예외) |
+| `/annual-leave/` | 법정 연차일수와 미사용 연차수당 |
+| `/weekly-holiday/` | 주휴수당 (주 15시간, 개근, 비례 계산) |
+| `/freelance-3-3/` | 3.3% 원천징수, 실지급액↔계약금액 역산 |
+| `/business-income/` | 사업소득 3.3%, 건당·월·연 합계 |
+| `/other-income/` | 기타소득 8.8%·4.4%·22% (필요경비율별) |
+
+가이드 4편(`/guides/`), 소개·문의·개인정보처리방침·이용약관, `robots.txt`, `sitemap.xml`, 루트 `ads.txt`를 포함합니다.
+
+## 구조
+
+```
+site.config.js            사이트 이름, 도메인, AdSense 게시자 ID, 최저임금
+src/lib/calc/*.js         계산 로직 (브라우저와 테스트가 같은 파일을 씀)
+src/ui/app.js             계산기 폼과 결과 렌더링
+src/content/              페이지별 본문·FAQ·가이드 (JS 문자열)
+src/site/layout.js        공통 레이아웃, 메타태그, JSON-LD
+src/styles/main.css       스타일
+scripts/build.mjs         정적 사이트 생성 + 품질 게이트
+scripts/preview.mjs       로컬 프리뷰 서버
+tests/calc.test.mjs       계산 테스트 (node:test)
+```
+
+## 명령
+
+```bash
+npm test          # 계산 테스트
+npm run build     # dist/ 생성 (품질 게이트 포함)
+npm run preview   # dist/ 로컬 프리뷰 (http://127.0.0.1:4173)
+npm run verify    # 테스트 + 빌드
+```
+
+빌드 품질 게이트는 다음을 확인하고, 하나라도 어기면 실패합니다.
+
+- 도구 페이지마다 가이드 본문 1,500자 이상(공백 포함), 공백 제외 1,200자 이상
+- 도구 페이지마다 FAQ 5문항 이상
+- title 70자 이하, meta description 60~170자
+- em dash(—)와 en dash(–) 미사용
+- HTML 구조와 JSON-LD 파싱
+
+## 배포 (0원 정적 호스팅)
+
+### Cloudflare Pages (권장)
+
+1. Cloudflare 대시보드 > Workers & Pages > Create > Pages > Connect to Git
+2. 저장소 `dawith-ai/sudang-calc` 선택 (비공개 저장소도 연결 가능)
+3. Build command `npm run build`, Build output directory `dist`
+4. 환경변수 `SITE_URL`에 최종 도메인을 넣는다. 예: `https://sudangcalc.com`
+5. 도메인 구매 후 Pages > Custom domains에서 연결하면 SSL은 자동 발급된다.
+
+### Vercel
+
+`vercel.json` 없이도 Framework Preset을 `Other`, Build Command `npm run build`, Output Directory `dist`로 지정하면 됩니다. `SITE_URL` 환경변수를 같은 방식으로 넣습니다.
+
+### GitHub Pages
+
+비공개 저장소에서 GitHub Pages를 쓰려면 유료 플랜이 필요합니다. 공개 저장소로 전환하면 `.github/workflows/ci.yml`의 빌드 결과를 Pages로 배포할 수 있습니다. 사이트를 공개하는 결정이므로 소유자 승인 후 진행하세요.
+
+## 도메인을 바꿀 때
+
+```bash
+SITE_URL=https://sudangnote.com npm run build
+```
+
+canonical, OG URL, sitemap, robots의 주소가 모두 `SITE_URL`을 따릅니다. 배포 환경변수도 함께 바꿔야 합니다.
+
+## AdSense
+
+- 루트 `ads.txt`: `google.com, pub-1665352834716057, DIRECT, f08c47fec0942fa0`
+- 모든 페이지에 `<meta name="google-adsense-account">` 포함
+- 계정 승인 후 광고 단위를 넣을 때는 `src/site/layout.js`의 `<head>`에 AdSense 스크립트를 추가하고, 광고를 넣을 자리에 `ins` 태그를 배치합니다. 승인 전에는 스크립트를 넣지 않습니다.
+
+## 매년 갱신할 값
+
+1. `site.config.js`: `minimumWage2026`, `minimumWage2026Monthly`, `updated`
+2. `src/lib/calc/ordinary-wage.js`: `MINIMUM_WAGE_2026` 상수
+3. 최저임금 관련 문구가 들어간 페이지: 홈, 통상임금, 주휴수당, 가이드 209시간
+4. 세율 개정 시 `src/lib/calc/withholding.js`
+
+갱신 후 `npm run verify`로 테스트와 품질 게이트를 다시 통과시킵니다.
+
+## 면책
+
+계산 결과는 참고값이며 노무·세무 자문이 아닙니다. 사이트의 모든 도구 페이지와 가이드에 이 내용을 표시합니다.

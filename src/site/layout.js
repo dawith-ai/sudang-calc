@@ -1,0 +1,296 @@
+import { SITE } from "../../site.config.js";
+import { esc, stripTags } from "./html.js";
+
+const TOOL_NAV = [
+  ["ordinary-wage", "통상임금"],
+  ["annual-leave", "연차수당"],
+  ["overtime", "야간·연장·휴일"],
+  ["weekly-holiday", "주휴수당"],
+  ["freelance-3-3", "3.3% 원천징수"],
+  ["business-income", "사업소득"],
+  ["other-income", "기타소득"]
+];
+
+const GUIDE_NAV = [
+  ["overtime-rates", "가산수당 1.5배·2배 계산 구조"],
+  ["209-hours", "209시간은 어디서 나오나"],
+  ["five-or-more", "5인 미만 사업장 예외"],
+  ["3-3-vs-8-8", "3.3%와 8.8%의 차이"]
+];
+
+function header(active = "") {
+  const toolLinks = TOOL_NAV.map(
+    ([slug, label]) =>
+      `<li><a href="/${slug}/"${active === slug ? ' aria-current="page"' : ""}>${label}</a></li>`
+  ).join("");
+
+  return `<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="${SITE.name} 홈">
+      <span class="brand-mark" aria-hidden="true">₩</span>
+      <span class="brand-text">${SITE.name}<small>수당·원천징수 계산기</small></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <details class="nav-drop">
+        <summary>계산기</summary>
+        <ul>${toolLinks}</ul>
+      </details>
+      <a href="/guides/"${active === "guides" ? ' aria-current="page"' : ""}>가이드</a>
+      <a href="/about/"${active === "about" ? ' aria-current="page"' : ""}>소개</a>
+    </nav>
+  </div>
+</header>`;
+}
+
+function footer() {
+  const toolLinks = TOOL_NAV.map(([slug, label]) => `<li><a href="/${slug}/">${label}</a></li>`).join("");
+  const guideLinks = GUIDE_NAV.map(
+    ([slug, label]) => `<li><a href="/guides/${slug}/">${label}</a></li>`
+  ).join("");
+
+  return `<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <p class="footer-name">${SITE.name}</p>
+      <p class="footer-desc">통상임금과 원천징수를 2026년 기준 법령으로 계산합니다. 회원가입 없이, 입력값은 브라우저 밖으로 나가지 않습니다.</p>
+    </div>
+    <div>
+      <p class="footer-title">계산기</p>
+      <ul>${toolLinks}</ul>
+    </div>
+    <div>
+      <p class="footer-title">가이드</p>
+      <ul>${guideLinks}</ul>
+    </div>
+    <div>
+      <p class="footer-title">사이트</p>
+      <ul>
+        <li><a href="/about/">소개</a></li>
+        <li><a href="/contact/">문의</a></li>
+        <li><a href="/privacy/">개인정보처리방침</a></li>
+        <li><a href="/terms/">이용약관</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>${SITE.name}는 법령과 국세청 기준을 정리해 계산하는 참고 도구입니다. 계산 결과는 노무·세무 자문이 아니며, 실제 급여·세무 처리는 사업장 규정과 전문가 확인을 거쳐야 합니다.</p>
+    <p>© 2026 ${SITE.name}. 최종 기준일 ${SITE.updated}.</p>
+  </div>
+</footer>`;
+}
+
+function breadcrumb(items) {
+  if (!items?.length) return "";
+  const parts = items
+    .map((item, index) =>
+      index === items.length - 1
+        ? `<li aria-current="page">${esc(item.name)}</li>`
+        : `<li><a href="${item.href}">${esc(item.name)}</a></li>`
+    )
+    .join("");
+  return `<nav class="breadcrumb" aria-label="현재 위치"><div class="wrap"><ol>${parts}</ol></div></nav>`;
+}
+
+function faqBlock(faq = []) {
+  if (!faq.length) return "";
+  const items = faq
+    .map(
+      ({ q, a }) =>
+        `<details class="faq-item"><summary>${esc(q)}</summary><div class="faq-answer">${a}</div></details>`
+    )
+    .join("");
+  return `<div class="wrap"><section class="section section-faq" id="faq">
+    <div class="section-head">
+      <h2>자주 묻는 질문</h2>
+      <p>계산하면서 가장 많이 나오는 질문 ${faq.length}개를 정리했습니다.</p>
+    </div>
+    ${items}
+  </section></div>`;
+}
+
+function relatedBlock(related = [], allTools = []) {
+  if (!related.length) return "";
+  const bySlug = new Map(allTools.map((tool) => [tool.slug, tool]));
+  const cards = related
+    .map((slug) => bySlug.get(slug))
+    .filter(Boolean)
+    .map(
+      (tool) => `<a class="card card-link" href="/${tool.slug}/">
+        <span class="card-tag">${esc(tool.category)}</span>
+        <h3>${esc(tool.navLabel)} 계산기</h3>
+        <p>${esc(tool.summary)}</p>
+        <span class="card-more">계산하러 가기</span>
+      </a>`
+    )
+    .join("");
+  return `<div class="wrap"><section class="section related">
+    <div class="section-head"><h2>함께 쓰는 계산기</h2></div>
+    <div class="grid grid-3">${cards}</div>
+  </section></div>`;
+}
+
+export function disclaimer() {
+  return `<aside class="disclaimer">
+    <strong>참고용 안내</strong>
+    <p>이 계산 결과는 근로기준법, 최저임금법, 소득세법과 국세청 안내를 기준으로 한 참고값입니다. 노무·세무 자문이 아니며 법적 효력이 없습니다. 실제 수당과 원천징수액은 취업규칙, 단체협약, 사업장 관행, 지급 항목의 성격에 따라 달라질 수 있으므로 급여 담당자나 노무사·세무사에게 확인하세요. 기준일: ${SITE.updated}.</p>
+  </aside>`;
+}
+
+function jsonLd(page, breadcrumbItems) {
+  const graph = [];
+  const url = SITE.url + pagePath(page);
+
+  graph.push({
+    "@type": "Organization",
+    "@id": `${SITE.url}/#organization`,
+    name: SITE.name,
+    url: SITE.url,
+    email: SITE.email
+  });
+
+  if (page.kind === "home") {
+    graph.push({
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#website`,
+      url: SITE.url,
+      name: SITE.name,
+      description: SITE.description,
+      inLanguage: "ko",
+      publisher: { "@id": `${SITE.url}/#organization` }
+    });
+  }
+
+  if (page.kind === "tool") {
+    graph.push({
+      "@type": "WebApplication",
+      name: page.h1,
+      url,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Any",
+      browserRequirements: "자바스크립트가 켜진 최신 브라우저",
+      inLanguage: "ko",
+      description: page.description,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+      publisher: { "@id": `${SITE.url}/#organization` }
+    });
+  }
+
+  if (page.kind === "guide") {
+    graph.push({
+      "@type": "Article",
+      headline: page.h1,
+      description: page.description,
+      inLanguage: "ko",
+      mainEntityOfPage: url,
+      datePublished: "2026-12-11",
+      dateModified: SITE.updated,
+      author: { "@type": "Organization", name: SITE.name, url: SITE.url },
+      publisher: { "@id": `${SITE.url}/#organization` }
+    });
+  }
+
+  if (page.faq?.length) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: page.faq.map(({ q, a }) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: stripTags(a) }
+      }))
+    });
+  }
+
+  if (breadcrumbItems?.length) {
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: breadcrumbItems.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        item: SITE.url + item.href
+      }))
+    });
+  }
+
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(
+    /<\/script/gi,
+    "<\\/script"
+  );
+}
+
+export function pagePath(page) {
+  if (page.path) return page.path;
+  if (page.kind === "guide") return `/guides/${page.slug}/`;
+  return `/${page.slug}/`;
+}
+
+export function renderPage(page, allTools = []) {
+  const isHome = page.kind === "home";
+  const path = pagePath(page);
+  const canonical = SITE.url + path;
+  const title = isHome ? `${SITE.name} | 2026년 수당·원천징수 계산기` : page.title;
+  const description = page.description || SITE.description;
+  const crumbs =
+    page.breadcrumb ||
+    (isHome
+      ? []
+      : page.kind === "tool"
+        ? [
+            { name: "홈", href: "/" },
+            { name: page.category, href: page.categoryHref || "/#tools" },
+            { name: page.navLabel || page.h1, href: path }
+          ]
+        : page.kind === "guide"
+          ? [
+              { name: "홈", href: "/" },
+              { name: "가이드", href: "/guides/" },
+              { name: page.navLabel || page.h1, href: path }
+            ]
+          : [
+              { name: "홈", href: "/" },
+              { name: page.navLabel || page.h1, href: path }
+            ]);
+
+  const articleClass = page.kind === "guide" ? " article-page" : "";
+
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${canonical}">
+<meta name="robots" content="${page.noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}">
+<meta name="theme-color" content="#ffffff">
+<meta name="google-adsense-account" content="${SITE.adsenseClient}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(SITE.name)}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${SITE.url}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/main.css">
+<script type="application/ld+json">${jsonLd(page, crumbs)}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+${header(isHome ? "" : page.slug)}
+<noscript><div class="wrap"><p class="noscript-note">계산기를 사용하려면 브라우저에서 자바스크립트를 켜 주세요. 계산 공식과 예시는 본문에 그대로 적혀 있습니다.</p></div></noscript>
+${breadcrumb(crumbs)}
+<main id="main" class="${isHome ? "home" : "page"}${articleClass}">
+${page.body}
+${faqBlock(page.faq)}
+${page.kind === "tool" || page.kind === "guide" ? `<div class="wrap">${disclaimer()}</div>` : ""}
+${relatedBlock(page.related, allTools)}
+</main>
+${footer()}
+<script type="module" src="/assets/ui/app.js"></script>
+</body>
+</html>
+`;
+}
