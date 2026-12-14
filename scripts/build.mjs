@@ -43,17 +43,23 @@ function validate(page) {
 
   if (page.kind === "tool") {
     const { chars, nospace } = guideStats(page);
-    if (chars < 1500) problems.push(`${where}: guide text ${chars} chars, needs >= 1500`);
-    if (nospace < 1200) problems.push(`${where}: guide text ${nospace} chars without spaces, needs >= 1200`);
+    if (chars < 1800) problems.push(`${where}: guide text ${chars} chars, needs >= 1800`);
+    if (nospace < 1400) problems.push(`${where}: guide text ${nospace} chars without spaces, needs >= 1400`);
     if (!page.faq || page.faq.length < 5) problems.push(`${where}: needs at least 5 FAQ items`);
     if (!page.lead) problems.push(`${where}: missing lead`);
     report.push(`${where} guide=${chars} chars (${nospace} without spaces), faq=${page.faq.length}`);
   }
   if (page.kind === "guide") {
     const { chars, nospace } = stats(page.body);
-    if (chars < 1500) problems.push(`${where}: article ${chars} chars, needs >= 1500`);
-    if (nospace < 1200) problems.push(`${where}: article ${nospace} chars without spaces, needs >= 1200`);
+    if (chars < 1800) problems.push(`${where}: article ${chars} chars, needs >= 1800`);
+    if (nospace < 1400) problems.push(`${where}: article ${nospace} chars without spaces, needs >= 1400`);
+    if (!page.faq || page.faq.length < 5) problems.push(`${where}: needs at least 5 FAQ items`);
     report.push(`${where} article=${chars} chars (${nospace} without spaces), faq=${page.faq?.length ?? 0}`);
+  }
+  if (page.kind === "tool" || page.kind === "guide") {
+    if (!/<table|class="table-scroll"/.test(page.body)) {
+      problems.push(`${where}: needs at least one table for practical examples`);
+    }
   }
   if (!stripTags(page.body).length) problems.push(`${where}: empty body`);
 }

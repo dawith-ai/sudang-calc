@@ -59,7 +59,10 @@ const GUIDE_NAV = [
   ["overtime-rates", "가산수당 1.5배·2배 계산 구조"],
   ["209-hours", "209시간은 어디서 나오나"],
   ["five-or-more", "5인 미만 사업장 예외"],
-  ["3-3-vs-8-8", "3.3%와 8.8%의 차이"]
+  ["3-3-vs-8-8", "3.3%와 8.8%의 차이"],
+  ["weekly-holiday-15-hours", "주휴수당 15시간·결근 기준"],
+  ["freelancer-tax-refund", "3.3% 종합소득세 환급"],
+  ["severance-average-wage", "퇴직금 평균임금 산입·제외"]
 ];
 
 function header(active = "") {

@@ -193,6 +193,33 @@ export const page = {
         </div>
         <span class="card-more">${icon("arrow-up-right")}</span>
       </a>
+      <a class="card card-link guide-card" href="/guides/weekly-holiday-15-hours/">
+        <span class="guide-num">05</span>
+        <div>
+          <span class="card-tag">주휴수당</span>
+          <h3>15시간 미만과 결근 주 산정</h3>
+          <p>주 15시간 경계, 4주 평균 판단, 결근과 연차 사용 주의 처리를 표로 정리했습니다.</p>
+        </div>
+        <span class="card-more">${icon("arrow-up-right")}</span>
+      </a>
+      <a class="card card-link guide-card" href="/guides/freelancer-tax-refund/">
+        <span class="guide-num">06</span>
+        <div>
+          <span class="card-tag">종합소득세</span>
+          <h3>3.3% 프리랜서 환급 받기</h3>
+          <p>5월 신고로 돌려받는 구조와 기한후신고, 무신고가산세 감면까지 단계별로 설명합니다.</p>
+        </div>
+        <span class="card-more">${icon("arrow-up-right")}</span>
+      </a>
+      <a class="card card-link guide-card" href="/guides/severance-average-wage/">
+        <span class="guide-num">07</span>
+        <div>
+          <span class="card-tag">퇴직금</span>
+          <h3>평균임금 산입·제외 항목</h3>
+          <p>상여금과 연차수당을 안분해 넣는 방법과 제외 기간, 통상임금 보증 규정을 계산 예시로 담았습니다.</p>
+        </div>
+        <span class="card-more">${icon("arrow-up-right")}</span>
+      </a>
     </div>
   </section>
 </div>

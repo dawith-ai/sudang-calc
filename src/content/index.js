@@ -18,6 +18,9 @@ import { page as guideOvertime } from "./guides/overtime-rates.js";
 import { page as guide209 } from "./guides/209-hours.js";
 import { page as guideFive } from "./guides/five-or-more.js";
 import { page as guide33 } from "./guides/3-3-vs-8-8.js";
+import { page as guideWeekly15 } from "./guides/weekly-holiday-15-hours.js";
+import { page as guideFreelancerRefund } from "./guides/freelancer-tax-refund.js";
+import { page as guideSeverance } from "./guides/severance-average-wage.js";
 
 export const tools = [
   ordinaryWage,
@@ -31,6 +34,6 @@ export const tools = [
   shiftAllowance
 ];
 
-export const guides = [guideOvertime, guide209, guideFive, guide33];
+export const guides = [guideOvertime, guide209, guideFive, guide33, guideWeekly15, guideFreelancerRefund, guideSeverance];
 
 export const pages = [home, ...tools, tracker, ...guides, guidesIndex, about, contact, privacy, terms];

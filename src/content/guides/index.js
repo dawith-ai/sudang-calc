@@ -5,7 +5,7 @@ export const page = {
   path: "/guides/",
   title: "가이드 | 수당·원천징수 계산 기준과 근거 | 수당계산소",
   description:
-    "연장·야간·휴일수당 가산율, 209시간 계산법, 5인 미만 사업장 예외, 3.3%와 8.8% 원천징수 차이를 정리한 가이드입니다.",
+    "연장·야간·휴일수당 가산율, 209시간 계산법, 5인 미만 예외, 3.3%와 8.8% 차이, 주휴수당 15시간 기준, 프리랜서 종합소득세 환급과 퇴직금 평균임금을 정리한 가이드입니다.",
   h1: "가이드",
   body: `
 <div class="wrap">
@@ -35,6 +35,24 @@ export const page = {
       <span class="card-tag">원천징수</span>
       <h3>3.3%와 8.8%의 차이</h3>
       <p>사업소득과 기타소득, 필요경비 60%, 300만원 종합과세 기준과 종합소득세 정산을 비교합니다.</p>
+      <span class="card-more">읽어보기</span>
+    </a>
+    <a class="card card-link" href="/guides/weekly-holiday-15-hours/">
+      <span class="card-tag">주휴수당</span>
+      <h3>15시간 미만과 결근 주 산정</h3>
+      <p>4주 평균으로 15시간을 따지는 방법, 결근·연차 사용·퇴사 주의 처리와 미지급 시 대응 순서를 정리했습니다.</p>
+      <span class="card-more">읽어보기</span>
+    </a>
+    <a class="card card-link" href="/guides/freelancer-tax-refund/">
+      <span class="card-tag">종합소득세</span>
+      <h3>3.3% 프리랜서 환급과 기한후신고</h3>
+      <p>5월 신고에서 환급이 생기는 구조, 경비율과 공제, 기한을 놓쳤을 때의 기한후신고와 가산세 감면을 단계별로 설명합니다.</p>
+      <span class="card-more">읽어보기</span>
+    </a>
+    <a class="card card-link" href="/guides/severance-average-wage/">
+      <span class="card-tag">퇴직금</span>
+      <h3>퇴직금 평균임금 산입·제외</h3>
+      <p>상여금과 연차수당을 3개월분으로 안분해 넣는 방법, 제외 기간과 통상임금 보증 규정을 계산 예시로 담았습니다.</p>
       <span class="card-more">읽어보기</span>
     </a>
   </div>
