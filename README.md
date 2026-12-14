@@ -83,6 +83,7 @@ python3 scripts/verify_v2.py   # Playwright 브라우저 전수 검증 (기록�
 3. Build command `npm run build`, Build output directory `dist`
 4. 환경변수 `SITE_URL`에 최종 도메인을 넣는다. 예: `https://sudangcalc.com`
 5. 도메인 구매 후 Pages > Custom domains에서 연결하면 SSL은 자동 발급된다.
+6. **Cloudflare Email Address Obfuscation은 꺼 둔다** (Security > Settings > Client side abuse). 이 기능이 켜져 있으면 Cloudflare가 `mailto:` 링크를 `/cdn-cgi/l/email-protection#...`로 바꿔 넣는데, Pages는 그 경로를 서빙하지 않아 `Email Protection | Cloudflare` 404 페이지가 뜨고 Google Search Console이 "찾을 수 없음(404)"으로 보고한다. 2026-12-15에 이 원인으로 GSC 404 알림이 와서 기능을 끄고 `robots.txt`에 `Disallow: /cdn-cgi/`를 넣었다.
 
 ### Vercel
 

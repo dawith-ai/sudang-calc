@@ -108,7 +108,7 @@ async function main() {
 
   await writeFile(
     path.join(dist, "robots.txt"),
-    `User-agent: *\nAllow: /\nDisallow: /404.html\n\nSitemap: ${SITE.url}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /404.html\nDisallow: /cdn-cgi/\n\nSitemap: ${SITE.url}/sitemap.xml\n`,
     "utf8"
   );
   await writeFile(path.join(dist, "ads.txt"), `${SITE.adsTxt}\n`, "utf8");
