@@ -120,6 +120,7 @@ function footer() {
         <li><a href="/contact/">문의</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
         <li><a href="/terms/">이용약관</a></li>
+        <li><a href="https://minion.toss.im/zOSZJpA" target="_blank" rel="noopener noreferrer">토스 미니앱</a></li>
       </ul>
     </div>
   </div>
