@@ -2858,3 +2858,141 @@ ol {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------
+   공식 근거 자료 · 검수 기준, 운영자 자체 앱 안내
+--------------------------------------------------------------- */
+.sources-section {
+  padding-top: 24px;
+}
+
+.review-card {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 22px;
+}
+
+.source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.source-list li {
+  position: relative;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+}
+
+.source-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.source-list a {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.55;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+.source-list a:hover {
+  color: var(--accent-deep);
+  text-decoration-color: var(--accent);
+}
+
+.source-list span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.review-meta {
+  padding-top: 18px;
+  border-top: 1px dashed var(--line-strong);
+  display: grid;
+  gap: 7px;
+}
+
+.review-line,
+.review-note,
+.review-link {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.review-line strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.review-note {
+  color: var(--ink-2);
+}
+
+.review-link {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.review-link a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.own-app-note {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.own-app-note strong {
+  color: var(--ink-2);
+  font-weight: 650;
+}
+
+.own-app-note a {
+  margin-left: 6px;
+  color: var(--accent-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .review-card {
+    padding: 22px 18px;
+  }
+
+  .source-list a {
+    font-size: 14.5px;
+  }
+}

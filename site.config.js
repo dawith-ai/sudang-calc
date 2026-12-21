@@ -14,5 +14,6 @@ export const SITE = {
   adsTxt: "google.com, pub-1665352834716057, DIRECT, f08c47fec0942fa0",
   minimumWage2026: 10320,
   minimumWage2026Monthly: 2156880,
-  updated: "2026-12-15"
+  updated: "2026-12-21",
+  nextReview: "2027-01-15"
 };

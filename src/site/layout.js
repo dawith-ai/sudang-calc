@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { SITE } from "../../site.config.js";
+import { REVIEW } from "../content/review.js";
 import { esc, stripTags } from "./html.js";
 import { icon } from "./icons.js";
 
@@ -120,7 +121,7 @@ function footer() {
         <li><a href="/contact/">문의</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
         <li><a href="/terms/">이용약관</a></li>
-        <li><a href="https://minion.toss.im/zOSZJpA" target="_blank" rel="noopener noreferrer">토스 미니앱</a></li>
+        <li><a href="/about/#policy">편집·검수 정책</a></li>
       </ul>
     </div>
   </div>
@@ -189,6 +190,35 @@ export function disclaimer() {
   </aside>`;
 }
 
+function sourcesBlock(page) {
+  const review = REVIEW[page.slug];
+  if (!review?.sources?.length) return "";
+  const items = review.sources
+    .map(
+      (source) => `<li>
+        <a href="${source.url}" target="_blank" rel="noopener noreferrer">${esc(source.org)} · ${esc(source.title)}</a>
+        <span>${esc(source.note)}</span>
+      </li>`
+    )
+    .join("\n      ");
+  return `<div class="wrap"><section class="section sources-section" id="sources" aria-labelledby="sources-title">
+    <div class="section-head">
+      <h2 id="sources-title">이 페이지의 근거 자료</h2>
+      <p>계산식과 기준값을 확인할 때 대조한 공식 자료입니다. 원문은 각 기관 사이트에서 볼 수 있습니다.</p>
+    </div>
+    <div class="review-card">
+      <ul class="source-list">
+      ${items}
+      </ul>
+      <div class="review-meta">
+        <p class="review-line"><strong>검수 기준일</strong> ${SITE.updated} · <strong>다음 정기 검수</strong> ${SITE.nextReview}</p>
+        <p class="review-note">${esc(review.reviewNote)}</p>
+        <p class="review-link">운영·검수 방식과 업데이트 이력은 <a href="/about/#policy">소개 페이지의 편집·검수 정책</a>에 있습니다. 계산이 틀렸다고 생각되면 <a href="/contact/">문의</a>로 알려 주세요.</p>
+      </div>
+    </div>
+  </section></div>`;
+}
+
 function jsonLd(page, breadcrumbItems) {
   const graph = [];
   const url = SITE.url + pagePath(page);
@@ -198,7 +228,15 @@ function jsonLd(page, breadcrumbItems) {
     "@id": `${SITE.url}/#organization`,
     name: SITE.name,
     url: SITE.url,
-    email: SITE.email
+    description: SITE.description,
+    email: SITE.email,
+    publishingPrinciples: `${SITE.url}/about/#policy`,
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: SITE.email,
+      contactType: "고객 문의",
+      availableLanguage: ["ko"]
+    }
   });
 
   if (page.kind === "home") {
@@ -223,6 +261,8 @@ function jsonLd(page, breadcrumbItems) {
       browserRequirements: "자바스크립트가 켜진 최신 브라우저",
       inLanguage: "ko",
       description: page.description,
+      dateModified: SITE.updated,
+      isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
       publisher: { "@id": `${SITE.url}/#organization` }
     });
@@ -237,7 +277,9 @@ function jsonLd(page, breadcrumbItems) {
       mainEntityOfPage: url,
       datePublished: "2026-12-11",
       dateModified: SITE.updated,
+      isAccessibleForFree: true,
       author: { "@type": "Organization", name: SITE.name, url: SITE.url },
+      reviewedBy: { "@id": `${SITE.url}/#organization` },
       publisher: { "@id": `${SITE.url}/#organization` }
     });
   }
@@ -320,6 +362,20 @@ export function renderPage(page, allTools = []) {
       `$1<p class="eyebrow">가이드</p>\n  <h1 class="page-title">`
     );
   }
+  // 기준일을 전 페이지에서 하나의 값으로 맞춘다.
+  if (page.kind === "guide") {
+    body = body.replace(/최종 수정 \d{4}-\d{2}-\d{2}/g, `최종 검수 ${SITE.updated}`);
+  } else {
+    body = body.replace(/최종 수정 \d{4}-\d{2}-\d{2}/g, `최종 수정 ${SITE.updated}`);
+  }
+  if (page.kind === "tool") {
+    body = body.replace(
+      /(<div class="meta-line">)([\s\S]*?)(<\/div>)/,
+      (match, open, inner, close) =>
+        /최종 검수/.test(inner) ? match : `${open}${inner.trim()}<span>최종 검수 ${SITE.updated}</span>${close}`
+    );
+  }
+  const sources = page.kind === "tool" || page.kind === "guide" ? sourcesBlock(page) : "";
 
   return `<!doctype html>
 <html lang="ko">
@@ -346,6 +402,8 @@ export function renderPage(page, allTools = []) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="script" href="/assets/ui/app.js?v=${assetVersion}">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=${assetVersion}">
@@ -360,6 +418,7 @@ ${breadcrumb(crumbs)}
 <main id="main" class="${isHome ? "home" : "page"}${articleClass}">
 ${body}
 ${faqBlock(page.faq)}
+${sources}
 ${page.kind === "tool" || page.kind === "guide" ? `<div class="wrap">${disclaimer()}</div>` : ""}
 ${relatedBlock(page.related, allTools)}
 </main>
@@ -369,7 +428,7 @@ ${page.kind === "tool" ? `<div class="mini-result" id="mini-result" hidden>
   <strong data-mini-value>0원</strong>
   <button type="button" class="mini-result-jump" data-mini-jump>내역 보기</button>
 </div>` : ""}
-<script type="module" src="/assets/ui/app.js?v=${assetVersion}"></script>
+<script defer src="/assets/ui/app.js?v=${assetVersion}"></script>
 </body>
 </html>
 `;

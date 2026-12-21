@@ -101,20 +101,6 @@ export const page = {
     </div>
   </section>
 
-  <section class="section" id="toss">
-    <div class="toss-band">
-      <div class="toss-band-copy">
-        <p class="kicker">토스 앱에서도</p>
-        <h2>연말정산 환급액은<br>토스에서 계산하세요</h2>
-        <p>토스 앱 안에서 여는 무료 미니앱 “연말정산 계산소”입니다. 3.3% 원천징수 실지급액, 연말정산 환급액, 주휴수당과 가산수당을 한 화면에서 계산하고, 결과는 기기 안에만 저장됩니다.</p>
-      </div>
-      <div class="toss-band-action">
-        <a class="btn btn-primary btn-lg" href="https://minion.toss.im/zOSZJpA" target="_blank" rel="noopener noreferrer">토스에서 열기${icon("arrow-up-right")}</a>
-        <p class="toss-band-note">토스 앱이 설치된 휴대폰에서 누르면 미니앱이 바로 열립니다.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="tracker">
     <div class="promo-dark">
       <div class="promo-copy">
@@ -235,6 +221,10 @@ export const page = {
         <span class="card-more">${icon("arrow-up-right")}</span>
       </a>
     </div>
+  </section>
+
+  <section class="section" id="own-app">
+    <p class="own-app-note"><strong>운영자가 직접 만든 무료 미니앱</strong> · 토스 앱에서 여는 「연말정산 계산소」(광고·제휴 아님) <a href="https://minion.toss.im/zOSZJpA" target="_blank" rel="noopener noreferrer">토스에서 열기</a></p>
   </section>
 </div>
 `,

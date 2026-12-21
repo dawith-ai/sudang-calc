@@ -4,7 +4,7 @@
 
 - 사이트 이름: 수당계산소
 - 기본 도메인 설정: `https://sudangcalc.com` (구매 전, `SITE_URL` 환경변수로 교체 가능)
-- 기준일: 2026-12-15, 2026년 최저임금 10,320원 반영
+- 기준일: 2026-12-21, 2026년 최저임금 10,320원 반영
 
 ## 계산기
 
@@ -48,8 +48,8 @@
 site.config.js            사이트 이름, 도메인, AdSense 게시자 ID, 최저임금
 src/lib/calc/*.js         계산 로직 (브라우저와 테스트가 같은 파일을 씀)
 src/lib/calc/tracker.js   기록장 데이터 정리·집계·CSV (순수 함수)
-src/ui/app.js             계산기 폼과 결과 렌더링, 기록장 화면, 복사·인쇄
-src/content/              페이지별 본문·FAQ·가이드 (JS 문자열)
+src/ui/app.js             계산기 폼과 결과 렌더링, 기록장 화면, 복사·인쇄 (빌드 시 lib/calc와 단일 번들로 묶음)
+src/content/              페이지별 본문·FAQ·가이드 (JS 문자열), review.js(페이지별 공식 근거·검수 메모)
 src/site/layout.js        공통 레이아웃, 메타태그, JSON-LD
 src/site/icons.js         Lucide 아이콘 SVG (lucide-static v0.469.0, ISC)
 src/styles/main.css       스타일 (화면 + 인쇄용 시트)

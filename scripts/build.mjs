@@ -78,6 +78,109 @@ async function copyDir(from, to) {
   }
 }
 
+// 클라이언트 스크립트를 하나의 파일로 묶는다.
+// 기존에는 app.js가 lib/calc/index.js와 하위 8개 모듈을 차례로 불러와
+// 요청 워터폴과 원격 환경의 모듈 로드 지연(수초~수십초)이 생겼다.
+// 외부 의존성 없이 import/export 구문만 정리해 단일 스크립트로 합친다.
+function parseImportNames(spec) {
+  return spec
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const [imported, local] = part.split(/\s+as\s+/);
+      return { imported: imported.trim(), local: (local || imported).trim() };
+    });
+}
+
+async function bundleClient() {
+  const calcDir = path.join(root, "src/lib/calc");
+  const ids = [
+    "ordinary-wage",
+    "overtime",
+    "annual-leave",
+    "weekly-holiday",
+    "comprehensive-wage",
+    "shift-allowance",
+    "withholding",
+    "tracker"
+  ];
+  const mods = new Map();
+  const importRe = /import\s*\{([\s\S]*?)\}\s*from\s*["']([^"']+)["'];?/g;
+
+  for (const id of ids) {
+    let code = await readFile(path.join(calcDir, `${id}.js`), "utf8");
+    const imports = [];
+    code = code.replace(importRe, (match, spec, from) => {
+      const target = from.replace(/^\.\//, "").replace(/\.js$/, "");
+      imports.push({ names: parseImportNames(spec), target });
+      return "";
+    });
+    const exports = [];
+    const exportDeclRe = /^export\s+(const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/gm;
+    let m;
+    while ((m = exportDeclRe.exec(code))) exports.push(m[2]);
+    code = code.replace(/^export\s+(?=(const|let|var|function|class)\b)/gm, "");
+    if (/^\s*export\s/m.test(code)) {
+      throw new Error(`bundle: unsupported export syntax in ${id}.js`);
+    }
+    if (!exports.length) throw new Error(`bundle: no exports found in ${id}.js`);
+    mods.set(id, { id, code, imports, exports });
+  }
+
+  const ordered = [];
+  const visiting = new Set();
+  const visit = (id) => {
+    if (ordered.includes(id)) return;
+    if (visiting.has(id)) throw new Error(`bundle: circular import at ${id}`);
+    visiting.add(id);
+    const mod = mods.get(id);
+    if (!mod) throw new Error(`bundle: unknown module ${id}`);
+    for (const imp of mod.imports) visit(imp.target);
+    visiting.delete(id);
+    ordered.push(id);
+  };
+  ids.forEach(visit);
+
+  let out = `(function () {\n"use strict";\nconst __modules = {};\n`;
+  for (const id of ordered) {
+    const mod = mods.get(id);
+    const importLines = mod.imports
+      .map((imp) => {
+        const bindings = imp.names
+          .map(({ imported, local }) => (imported === local ? imported : `${imported}: ${local}`))
+          .join(", ");
+        return `  const { ${bindings} } = __modules[${JSON.stringify(imp.target)}];`;
+      })
+      .join("\n");
+    out += `\n__modules[${JSON.stringify(id)}] = (function () {\n${importLines}\n${mod.code.trim()}\n  return { ${mod.exports.join(", ")} };\n})();\n`;
+  }
+
+  let appCode = await readFile(path.join(root, "src/ui/app.js"), "utf8");
+  const appImports = [];
+  appCode = appCode.replace(importRe, (match, spec, from) => {
+    appImports.push({ names: parseImportNames(spec), from });
+    return "";
+  });
+  if (!appImports.length) throw new Error("bundle: app.js import not found");
+  const known = new Set();
+  for (const mod of mods.values()) mod.exports.forEach((name) => known.add(name));
+  const missing = [];
+  for (const imp of appImports) {
+    for (const { imported } of imp.names) {
+      if (!known.has(imported)) missing.push(imported);
+    }
+  }
+  if (missing.length) throw new Error(`bundle: app.js imports unknown exports: ${missing.join(", ")}`);
+  const allNames = [...known];
+  const appImportLine = `const { ${allNames.join(", ")} } = Object.assign({}, ...Object.values(__modules));`;
+  out += `\n// app.js\n(function () {\n${appImportLine}\n${appCode.trim()}\n})();\n})();\n`;
+
+  await mkdir(path.join(dist, "assets/ui"), { recursive: true });
+  await writeFile(path.join(dist, "assets/ui/app.js"), out, "utf8");
+  report.push(`bundled assets/ui/app.js (${Math.round(Buffer.byteLength(out) / 1024)}KB, ${ordered.length} modules)`);
+}
+
 function sitemap() {
   const rows = pages.map((page) => {
     const loc = SITE.url + pagePath(page);
@@ -110,7 +213,7 @@ async function main() {
   await cp(path.join(root, "src/assets/apple-touch-icon.png"), path.join(dist, "assets/apple-touch-icon.png"));
   await cp(path.join(root, "src/assets/og.png"), path.join(dist, "assets/og.png"));
   await copyDir(path.join(root, "src/ui"), path.join(dist, "assets/ui"));
-  await copyDir(path.join(root, "src/lib"), path.join(dist, "assets/lib"));
+  await bundleClient();
 
   await writeFile(
     path.join(dist, "robots.txt"),
