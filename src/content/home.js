@@ -222,10 +222,6 @@ export const page = {
       </a>
     </div>
   </section>
-
-  <section class="section" id="own-app">
-    <p class="own-app-note"><strong>운영자가 직접 만든 무료 미니앱</strong> · 토스 앱에서 여는 「연말정산 계산소」(광고·제휴 아님) <a href="https://minion.toss.im/zOSZJpA" target="_blank" rel="noopener noreferrer">토스에서 열기</a></p>
-  </section>
 </div>
 `,
   faq: [
